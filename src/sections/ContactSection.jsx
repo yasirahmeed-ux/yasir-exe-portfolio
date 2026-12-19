@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CircleAlert, Mail, Send } from 'lucide-react'
+import { Check, CircleAlert, Mail, Send } from 'lucide-react'
 import CopyButton from '@/components/CopyButton'
+import MailtoLink from '@/components/MailtoLink'
 import Section from '@/components/Section'
 import SectionHeading from '@/components/SectionHeading'
 import Reveal from '@/components/Reveal'
@@ -201,14 +202,24 @@ export default function ContactSection() {
             <div className="mt-8 border-t border-line pt-6">
               <p className="font-mono text-xs tracking-[0.25em] text-fg-muted uppercase">Email me directly</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {/* mailto: same tab, no target — it hands off to the mail app */}
-                <a
+                {/* mailto: same tab (no target) + copies the address on click */}
+                <MailtoLink
                   href={`mailto:${siteConfig.contactEmail}`}
+                  title="Click to email & copy"
                   className="inline-flex min-w-0 items-center gap-2 rounded-lg px-1 py-2 text-sm break-all text-fg transition-colors hover:text-accent"
                 >
-                  <Mail size={16} className="shrink-0 text-accent" aria-hidden="true" />
-                  {siteConfig.contactEmail}
-                </a>
+                  {(copied) => (
+                    <>
+                      {copied ? (
+                        <Check size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                      ) : (
+                        <Mail size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                      )}
+                      <span>{siteConfig.contactEmail}</span>
+                      {copied && <span className="font-mono text-[11px] text-accent">Copied!</span>}
+                    </>
+                  )}
+                </MailtoLink>
                 <CopyButton text={siteConfig.contactEmail} label="Copy email" />
               </div>
             </div>
