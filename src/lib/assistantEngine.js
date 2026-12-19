@@ -11,7 +11,8 @@ import { isPlaceholderUrl } from '@/data/links'
  *
  * Pipeline: normalize → detect entities (project, education entry, skill)
  * → score keyword intents → build a structured reply:
- *   { text, bullets?: string[], actions?: [{ label, sectionId }] }
+ *   { text, bullets?: string[], links?: [{ label, href, detail }],
+ *     footnote?: string, actions?: [{ label, sectionId }] }
  */
 
 // ------------------------------------------------------------ utilities
@@ -124,14 +125,18 @@ function answerProjects() {
 }
 
 function answerContact() {
-  const live = socialLinks.filter((l) => !isPlaceholderUrl(l.href))
-  const bullets = []
-  if (siteConfig.contactEmail) bullets.push(`Email: ${siteConfig.contactEmail}`)
-  live.forEach((l) => bullets.push(`${l.label}: ${l.href.replace(/^mailto:/, '')}`))
+  // Clickable links from siteConfig (placeholders skipped, email listed once)
+  const links = socialLinks
+    .filter((l) => !isPlaceholderUrl(l.href))
+    .map((l) => ({ label: l.label, href: l.href, detail: l.href.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '') }))
+  const hasEmailLink = links.some((l) => l.href.startsWith('mailto:'))
+  if (siteConfig.contactEmail && !hasEmailLink) {
+    links.unshift({ label: 'Email', href: `mailto:${siteConfig.contactEmail}`, detail: siteConfig.contactEmail })
+  }
   return {
-    text: `${profile.name} is open to client projects (3D & interactive web) and hackathon teams. The best way to reach out is the inquiry form in the Contact section.`,
-    bullets: bullets.length ? bullets : undefined,
-    footnote: bullets.length ? undefined : 'Direct email and social links are coming soon.',
+    text: `${profile.name} is open to client projects (3D & interactive web) and hackathon teams. Use the inquiry form in the Contact section, or reach out directly:`,
+    links: links.length ? links : undefined,
+    footnote: links.length ? undefined : 'Direct email and social links are coming soon.',
     actions: [go('Go to Contact', 'contact')],
   }
 }
@@ -183,17 +188,26 @@ export function answerQuestion(question) {
   const eduId = Object.keys(educationAliases).find((id) => hasAny(text, educationAliases[id]))
   if (eduId && !has(text, 'education')) return answerEducationEntry(education.find((e) => e.id === eduId))
 
-  // 3. Skill category filters
+  // 3. Contact channels — checked before skills, because "github" is also
+  //    an alias of the "Git & GitHub" skill ("what's your GitHub?" = contact)
+  if (
+    hasAny(text, ['linkedin', 'email', 'mail', 'gmail', 'contact', 'socials']) ||
+    hasAny(text, ['your github', 'github profile', 'github account', 'github link', 'github url'])
+  ) {
+    return answerContact()
+  }
+
+  // 4. Skill category filters
   if (has(text, 'frontend')) return answerSkills('frontend')
   if (has(text, 'backend') || has(text, 'tooling')) return answerSkills('backend')
   if (has(text, 'creative')) return answerSkills('creative')
 
-  // 4. Specific skills mentioned
+  // 5. Specific skills mentioned
   const found = allSkills.filter(({ skill }) => hasAny(text, skillAliases[skill] ?? [skill.toLowerCase()]))
   const asksSkills = hasAny(text, ['skill', 'skills', 'stack', 'toolkit'])
   if (found.length && !asksSkills) return answerSpecificSkills(found)
 
-  // 5. "Do you know / use X?" where X isn't in the data → honest "not listed"
+  // 6. "Do you know / use X?" where X isn't in the data → honest "not listed"
   const abilityQuestion = hasAny(text, ['know', 'use', 'familiar', 'experience', 'learn', 'learned'])
   const otherTopic = hasAny(text, ['tools', 'stack', 'tech', 'technologies', 'project', 'contact', 'email', 'education'])
   if (abilityQuestion && !asksSkills && !otherTopic) {
@@ -204,7 +218,7 @@ export function answerQuestion(question) {
     }
   }
 
-  // 6. Keyword intents — highest score wins
+  // 7. Keyword intents — highest score wins
   let best = null
   let bestScore = 0
   for (const intent of intents) {

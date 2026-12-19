@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, CircleAlert, Copy, Send } from 'lucide-react'
+import { CircleAlert, Mail, Send } from 'lucide-react'
+import CopyButton from '@/components/CopyButton'
 import Section from '@/components/Section'
 import SectionHeading from '@/components/SectionHeading'
 import Reveal from '@/components/Reveal'
@@ -26,19 +27,21 @@ const formatMessage = ({ name, email, message }) =>
   `Project inquiry from ${name.trim()} <${email.trim()}>\n\n${message.trim()}`
 
 /**
- * #contact — client inquiry form + social links.
+ * #contact — client inquiry form + direct email + social links.
  *
- * There is NO backend. On a valid submit the form is honest about that:
- *  - if siteConfig.contactEmail is set → opens the visitor's email app
- *    with the inquiry pre-filled (mailto:)
- *  - otherwise → explains direct sending isn't connected yet and offers
- *    "Copy message" so the visitor can paste it into a social DM/email
+ * There is NO backend: this site never sends or stores a message, and the
+ * UI never claims it does. On a valid submit:
+ *  - if siteConfig.contactEmail is set → hands off to the visitor's own
+ *    email app with a pre-filled draft (mailto:). Because mailto silently
+ *    does nothing on devices without a default mail app (common on
+ *    Windows), the status always offers "Copy message" + "Copy email".
+ *  - otherwise → explains direct sending isn't connected and offers
+ *    "Copy message" so the visitor can paste it into a social DM
  */
 export default function ContactSection() {
   const [values, setValues] = useState(EMPTY)
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | mailto | manual
-  const [copied, setCopied] = useState(false)
 
   const errors = validate(values)
   const showError = (field) => touched[field] && errors[field]
@@ -70,16 +73,6 @@ export default function ContactSection() {
     }
   }
 
-  const copyMessage = async () => {
-    try {
-      await navigator.clipboard.writeText(formatMessage(values))
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
-  }
-
   return (
     <Section id="contact" labelledBy="contact-title">
       <SectionHeading
@@ -87,7 +80,7 @@ export default function ContactSection() {
         eyebrow="05 // Contact"
         title="Let's build something"
         highlight="spatial"
-        intro="Have a project in mind, or a hackathon team to fill? Send an inquiry."
+        intro="Have a project in mind, or a hackathon team to fill? Draft an inquiry below or email me directly."
       />
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
@@ -126,13 +119,21 @@ export default function ContactSection() {
               placeholder="Tell me about your project, timeline and goals…"
             />
 
-            <button
-              type="submit"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-primary-strong to-primary px-6 py-3 font-medium text-fg transition-shadow duration-300 hover:glow-primary sm:w-auto"
-            >
-              Send inquiry
-              <Send size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-            </button>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <button
+                type="submit"
+                aria-describedby="contact-form-note"
+                className="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-linear-to-r from-primary-strong to-primary px-6 py-3 font-medium whitespace-nowrap text-fg transition-shadow duration-300 hover:glow-primary sm:w-auto"
+              >
+                {siteConfig.contactEmail ? 'Compose email' : 'Prepare message'}
+                <Send size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+              <p id="contact-form-note" className="text-xs text-fg-muted">
+                {siteConfig.contactEmail
+                  ? 'Nothing is sent from this site — this opens a pre-filled draft in your own email app.'
+                  : 'Nothing is sent from this site — this prepares your message to copy.'}
+              </p>
+            </div>
 
             {/* Submit result — announced to screen readers */}
             <div aria-live="polite">
@@ -146,10 +147,22 @@ export default function ContactSection() {
                     className="rounded-2xl border border-accent/30 bg-accent/10 p-4 text-sm"
                   >
                     {status === 'mailto' ? (
-                      <p className="flex gap-2 text-fg">
-                        <Check size={18} className="shrink-0 text-accent" aria-hidden="true" />
-                        Your email app should open with the inquiry ready to send.
-                      </p>
+                      <>
+                        <p className="flex gap-2 text-fg">
+                          <Mail size={18} className="shrink-0 text-accent" aria-hidden="true" />
+                          <span>
+                            Opening your email app with a pre-filled draft — review it and press send there.
+                            <span className="mt-1 block text-fg-muted">
+                              Nothing opened? Your device may have no default mail app. Copy the message and
+                              email it to <span className="text-fg">{siteConfig.contactEmail}</span>.
+                            </span>
+                          </span>
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <CopyButton text={formatMessage(values)} label="Copy message" />
+                          <CopyButton text={siteConfig.contactEmail} label="Copy email" />
+                        </div>
+                      </>
                     ) : (
                       <>
                         <p className="flex gap-2 text-fg">
@@ -158,14 +171,9 @@ export default function ContactSection() {
                             ? 'Direct sending isn’t connected yet. Copy your message and reach out through one of the links beside this form.'
                             : 'Direct sending isn’t connected yet, and contact links are coming soon. Copy your message so it’s ready to send.'}
                         </p>
-                        <button
-                          type="button"
-                          onClick={copyMessage}
-                          className="mt-3 inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 font-mono text-xs text-fg transition-colors hover:border-accent/50 hover:text-accent"
-                        >
-                          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                          {copied ? 'Copied' : 'Copy message'}
-                        </button>
+                        <div className="mt-3">
+                          <CopyButton text={formatMessage(values)} label="Copy message" />
+                        </div>
                       </>
                     )}
                   </motion.div>
@@ -188,6 +196,23 @@ export default function ContactSection() {
               Hackathon teams &amp; collaborations
             </li>
           </ul>
+
+          {siteConfig.contactEmail && (
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="font-mono text-xs tracking-[0.25em] text-fg-muted uppercase">Email me directly</p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {/* mailto: same tab, no target — it hands off to the mail app */}
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="inline-flex min-w-0 items-center gap-2 rounded-lg px-1 py-2 text-sm break-all text-fg transition-colors hover:text-accent"
+                >
+                  <Mail size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                  {siteConfig.contactEmail}
+                </a>
+                <CopyButton text={siteConfig.contactEmail} label="Copy email" />
+              </div>
+            </div>
+          )}
 
           <div className="mt-8 border-t border-line pt-6">
             <p className="font-mono text-xs tracking-[0.25em] text-fg-muted uppercase">Find me on</p>

@@ -1,8 +1,13 @@
 {
   "name": "project-yasir-exe",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "YASIR.EXE \u2014 The Digital Universe: interactive 3D portfolio of Yasir Ahmad.",
+  "author": "Yasir Ahmad",
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

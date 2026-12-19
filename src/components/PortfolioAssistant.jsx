@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Bot, MessageCircle, SendHorizontal, X } from 'lucide-react'
 import { HELP, answerQuestion, quickPrompts } from '@/lib/assistantEngine'
 import { useNavigation } from '@/hooks/useNavigation'
+import SocialIcon from '@/components/icons/SocialIcon'
+import CopyButton from '@/components/CopyButton'
 
 const THINK_MS = 380 // brief "typing" beat for feel; the answer itself is local & instant
 
@@ -200,7 +202,7 @@ export default function PortfolioAssistant() {
 
 /** Structured bot reply: text, optional bullets/footnote, action buttons. */
 function BotBubble({ message, onAction }) {
-  const { text, bullets, footnote, actions } = message
+  const { text, bullets, links, footnote, actions } = message
   return (
     <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-surface/70 px-3.5 py-2.5 text-sm text-fg">
       <p className="leading-relaxed">{text}</p>
@@ -212,6 +214,28 @@ function BotBubble({ message, onAction }) {
               {b}
             </li>
           ))}
+        </ul>
+      )}
+      {links && (
+        <ul className="mt-2 space-y-1.5">
+          {links.map((l) => {
+            const external = /^https?:/.test(l.href)
+            return (
+              <li key={l.href} className="flex items-center gap-1.5">
+                <a
+                  href={l.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 transition-colors hover:border-accent/50"
+                >
+                  <SocialIcon name={l.label.toLowerCase() === 'email' ? 'mail' : l.label.toLowerCase()} size={14} className="shrink-0 text-accent" />
+                  <span className="text-xs text-fg">{l.label}</span>
+                  <span className="truncate text-xs text-fg-muted group-hover:text-accent">{l.detail}</span>
+                </a>
+                {l.href.startsWith('mailto:') && <CopyButton text={l.detail} label="Copy email" variant="mini" />}
+              </li>
+            )
+          })}
         </ul>
       )}
       {footnote && <p className="mt-2 text-xs text-fg-muted">{footnote}</p>}

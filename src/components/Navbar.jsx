@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import BrandMark from '@/components/BrandMark'
@@ -20,11 +20,16 @@ export default function Navbar() {
   const scrolled = useScrolled()
   const { activeId } = useNavigation()
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef(null)
 
-  // Close the mobile menu on Escape
+  // Close the mobile menu on Escape and return focus to the toggle
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
@@ -73,6 +78,7 @@ export default function Navbar() {
 
         {/* Mobile toggle */}
         <button
+          ref={toggleRef}
           type="button"
           className="rounded-md p-2 text-fg-muted transition-colors hover:text-fg md:hidden"
           onClick={() => setOpen((v) => !v)}

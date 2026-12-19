@@ -72,7 +72,7 @@ export default function CommandCenterSection() {
                 <BrainCircuit size={16} className="text-accent" aria-hidden="true" />
                 AI Core
               </p>
-              <span className="font-mono text-[10px] tracking-wider text-fg-muted uppercase">
+              <span className="hidden font-mono text-[10px] tracking-wider text-fg-muted uppercase sm:inline">
                 Neural network · visualization
               </span>
             </div>

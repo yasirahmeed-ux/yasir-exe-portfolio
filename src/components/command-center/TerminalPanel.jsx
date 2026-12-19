@@ -134,7 +134,11 @@ export default function TerminalPanel({ telemetry, active }) {
         ))}
       </div>
 
-      <form onSubmit={submit} className="flex items-center gap-2 border-t border-line px-3 py-2">
+      {/* focus-within ring: the bare input has no border, so the whole prompt row shows focus */}
+      <form
+        onSubmit={submit}
+        className="flex items-center gap-2 border-t border-line px-3 py-2 transition-colors focus-within:bg-accent/5 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-accent/60"
+      >
         <span className="text-accent" aria-hidden="true">
           &gt;
         </span>

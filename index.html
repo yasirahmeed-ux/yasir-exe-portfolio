@@ -2,21 +2,54 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YASIR.EXE — The Digital Universe · Yasir Ahmad</title>
+    <meta
+      name="description"
+      content="Interactive 3D portfolio of Yasir Ahmad — Computer Science student at UET Peshawar building visually rich, spatial web experiences with Three.js, React Three Fiber and GSAP."
+    />
+    <meta name="author" content="Yasir Ahmad" />
     <meta name="theme-color" content="#050816" />
-    <meta name="description" content="YASIR.EXE — The Digital Universe. An interactive 3D portfolio." />
-    <title>YASIR.EXE — The Digital Universe</title>
+    <meta name="color-scheme" content="dark" />
 
-    <!-- Fonts: Space Grotesk (display/body) + JetBrains Mono (system/terminal accents) -->
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / Twitter Card.
+         og:image, twitter:image, og:url and the canonical link are injected at
+         build time with ABSOLUTE URLs by the `yasir-social-meta` plugin in
+         vite.config.js (see siteConfig.siteUrl). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="YASIR.EXE" />
+    <meta property="og:title" content="YASIR.EXE — The Digital Universe" />
+    <meta
+      property="og:description"
+      content="Interactive 3D portfolio of Yasir Ahmad: 3D design, animation and interactive creative web development."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="YASIR.EXE — The Digital Universe" />
+    <meta
+      name="twitter:description"
+      content="Interactive 3D portfolio of Yasir Ahmad: 3D design, animation and interactive creative web development."
+    />
+
+    <!-- Fonts: Space Grotesk (display/body) + JetBrains Mono (system/terminal accents).
+         Only the weights actually used are requested; display=swap avoids invisible text. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <noscript>
+      <p style="padding: 2rem; font-family: system-ui, sans-serif; color: #f8fafc; background: #050816">
+        YASIR.EXE is an interactive 3D portfolio and needs JavaScript enabled to run.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

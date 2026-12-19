@@ -1,5 +1,6 @@
 import BrandMark from '@/components/BrandMark'
 import SocialLinks from '@/components/SocialLinks'
+import CopyButton from '@/components/CopyButton'
 import { siteConfig } from '@/data/siteConfig'
 
 // Computed once at module load (keeps render pure).
@@ -18,7 +19,13 @@ export default function Footer() {
           </p>
         </div>
 
-        <SocialLinks />
+        <div className="flex items-center gap-2">
+          <SocialLinks />
+          {/* mailto does nothing without a default mail app → one-click copy fallback */}
+          {siteConfig.contactEmail && (
+            <CopyButton text={siteConfig.contactEmail} label="Copy email address" variant="icon" />
+          )}
+        </div>
       </div>
     </footer>
   )

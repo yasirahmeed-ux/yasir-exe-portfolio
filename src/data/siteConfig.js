@@ -1,9 +1,8 @@
 /**
  * Central site content. Edit values here instead of inside components.
  *
- * NOTE: Social URLs and the contact email are intentionally left as
- * placeholders ('#' / ''). Replace them with your real details — the UI
- * shows a "coming soon" state until then, never a dead link.
+ * Any link left as '#' (or '') is treated as "not supplied yet": the UI
+ * shows a "coming soon" state instead of a dead link.
  */
 
 export const siteConfig = {
@@ -13,7 +12,13 @@ export const siteConfig = {
   tagline:
     'Visually rich, spatial web experiences — 3D design, animation and interactive creative development.',
   /** Inbox for the contact form (opens the visitor's email app). */
-  contactEmail: '', // TODO: e.g. 'you@example.com'
+  contactEmail: 'yasirahmeed.999@gmail.com',
+  /**
+   * Public URL of the deployed site, no trailing slash. Used for absolute
+   * social-share (Open Graph) tags at build time. Optional on Vercel/Netlify,
+   * which provide their URL automatically — set it for a custom domain.
+   */
+  siteUrl: '', // TODO: e.g. 'https://your-domain.com'
 }
 
 /** Section anchors — must match the `id` on each section in App.jsx. */
@@ -34,7 +39,7 @@ export const sectionIds = ['home', 'universe', ...navLinks.slice(1).map((l) => l
 
 /** `icon` keys map to components in src/components/icons/SocialIcon.jsx */
 export const socialLinks = [
-  { label: 'GitHub', icon: 'github', href: '#' }, // TODO: add your GitHub URL
-  { label: 'LinkedIn', icon: 'linkedin', href: '#' }, // TODO: add your LinkedIn URL
-  { label: 'Email', icon: 'mail', href: '#' }, // TODO: e.g. 'mailto:you@example.com'
+  { label: 'GitHub', icon: 'github', href: 'https://github.com/yasirahmeed-ux' },
+  { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/yasir-ahmad-060195438' },
+  { label: 'Email', icon: 'mail', href: 'mailto:yasirahmeed.999@gmail.com' },
 ]

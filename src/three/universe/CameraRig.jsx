@@ -59,7 +59,9 @@ export default function CameraRig({ focusId, nodes, reducedMotion }) {
       desiredPos.y += FOCUS_HEIGHT
       desiredLook.multiplyScalar(1 - FOCUS_LEAN)
     } else {
-      const fit = Math.max(1, OVERVIEW_ASPECT / (size.width / size.height))
+      // Pull back on narrower viewports; the 0.6 power avoids over-shooting on
+      // phones (the orbits are viewed at an angle, so they're wider than tall).
+      const fit = Math.pow(Math.max(1, OVERVIEW_ASPECT / (size.width / size.height)), 0.6)
       desiredPos.copy(OVERVIEW).multiplyScalar(fit)
       desiredLook.set(0, 0, 0)
     }
