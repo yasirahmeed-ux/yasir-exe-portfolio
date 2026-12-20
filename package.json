@@ -2,7 +2,7 @@
   "name": "project-yasir-exe",
   "private": true,
   "version": "1.0.0",
-  "description": "YASIR.EXE \u2014 The Digital Universe: interactive 3D portfolio of Yasir Ahmad.",
+  "description": "YASIR.EXE — The Digital Universe: interactive 3D portfolio of Yasir Ahmad.",
   "author": "Yasir Ahmad",
   "type": "module",
   "engines": {
@@ -25,6 +25,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@csstools/postcss-cascade-layers": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

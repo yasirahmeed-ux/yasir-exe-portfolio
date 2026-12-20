@@ -5,5 +5,11 @@
  */
 export const isPlaceholderUrl = (href) => !href || href === '#'
 
-/** External links open in a new tab; mailto/in-page links don't. */
+/** External links open in a new tab; in-page links don't. */
 export const isExternalUrl = (href) => /^https?:\/\//.test(href ?? '')
+
+/**
+ * Gmail web compose window pre-addressed to `to`. Used instead of mailto:,
+ * which silently does nothing on devices without a default mail app.
+ */
+export const gmailComposeUrl = (to) => `https://mail.google.com/mail/?view=cm&fs=1&to=${to}`

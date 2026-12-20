@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, CircleAlert, Mail, Send } from 'lucide-react'
+import { CircleAlert, Mail, Send } from 'lucide-react'
 import CopyButton from '@/components/CopyButton'
-import MailtoLink from '@/components/MailtoLink'
 import Section from '@/components/Section'
 import SectionHeading from '@/components/SectionHeading'
 import Reveal from '@/components/Reveal'
 import SocialLinks from '@/components/SocialLinks'
 import { siteConfig, socialLinks } from '@/data/siteConfig'
-import { isPlaceholderUrl } from '@/data/links'
+import { gmailComposeUrl, isPlaceholderUrl } from '@/data/links'
 
 const EMPTY = { name: '', email: '', message: '' }
 /** Whether at least one social link is real (not a '#' placeholder) yet. */
@@ -202,24 +201,18 @@ export default function ContactSection() {
             <div className="mt-8 border-t border-line pt-6">
               <p className="font-mono text-xs tracking-[0.25em] text-fg-muted uppercase">Email me directly</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {/* mailto: same tab (no target) + copies the address on click */}
-                <MailtoLink
-                  href={`mailto:${siteConfig.contactEmail}`}
-                  title="Click to email & copy"
+                {/* Gmail compose in a new tab (mailto: needs a default mail app) */}
+                <a
+                  href={gmailComposeUrl(siteConfig.contactEmail)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Compose in Gmail (opens in a new tab)"
                   className="inline-flex min-w-0 items-center gap-2 rounded-lg px-1 py-2 text-sm break-all text-fg transition-colors hover:text-accent"
                 >
-                  {(copied) => (
-                    <>
-                      {copied ? (
-                        <Check size={16} className="shrink-0 text-accent" aria-hidden="true" />
-                      ) : (
-                        <Mail size={16} className="shrink-0 text-accent" aria-hidden="true" />
-                      )}
-                      <span>{siteConfig.contactEmail}</span>
-                      {copied && <span className="font-mono text-[11px] text-accent">Copied!</span>}
-                    </>
-                  )}
-                </MailtoLink>
+                  <Mail size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                  <span>{siteConfig.contactEmail}</span>
+                  <span className="sr-only">(opens Gmail in a new tab)</span>
+                </a>
                 <CopyButton text={siteConfig.contactEmail} label="Copy email" />
               </div>
             </div>

@@ -1,6 +1,5 @@
-import { Check } from 'lucide-react'
 import SocialIcon from '@/components/icons/SocialIcon'
-import MailtoLink from '@/components/MailtoLink'
+import CopyButton from '@/components/CopyButton'
 import { socialLinks } from '@/data/siteConfig'
 import { isExternalUrl, isPlaceholderUrl } from '@/data/links'
 
@@ -11,9 +10,9 @@ const interactive = 'hover:text-accent hover:glow-accent'
 /**
  * Social links from siteConfig.
  *  - https links open in a new tab (noopener noreferrer)
- *  - mailto links stay in the same tab AND copy the address on click with
- *    "Copied!" feedback (MailtoLink) — so they work even without a default
- *    mail app
+ *  - the Email entry (has `email`) opens Gmail compose in a new tab; in the
+ *    labeled variant a small separate button copies the address (the footer
+ *    renders its own copy button next to the icons)
  *  - '#' placeholders render as a dimmed "coming soon" badge, never a dead link
  *
  * variant="icon":    round icon buttons (footer)
@@ -26,7 +25,7 @@ export default function SocialLinks({ variant = 'icon', className = '' }) {
 
   return (
     <ul className={`flex flex-wrap items-center gap-2 ${className}`}>
-      {socialLinks.map(({ label, icon, href }) => {
+      {socialLinks.map(({ label, icon, href, email }) => {
         const pending = isPlaceholderUrl(href)
 
         if (pending) {
@@ -45,38 +44,13 @@ export default function SocialLinks({ variant = 'icon', className = '' }) {
           )
         }
 
-        if (href.startsWith('mailto:')) {
-          const address = href.replace(/^mailto:/, '')
-          return (
-            <li key={label}>
-              <MailtoLink
-                href={href}
-                badge={!labeled}
-                aria-label={`${label}: ${address} (opens your mail app and copies the address)`}
-                title={`${address} — click to email & copy`}
-                className={`${base} ${size} ${interactive}`}
-              >
-                {(copied) => (
-                  <>
-                    {copied ? (
-                      <Check size={iconSize} className="text-accent" aria-hidden="true" />
-                    ) : (
-                      <SocialIcon name={icon} size={iconSize} />
-                    )}
-                    {labeled && <span className={copied ? 'text-accent' : ''}>{copied ? 'Copied!' : label}</span>}
-                  </>
-                )}
-              </MailtoLink>
-            </li>
-          )
-        }
-
         const external = isExternalUrl(href)
         return (
-          <li key={label}>
+          <li key={label} className="flex items-center gap-1.5">
             <a
               href={href}
-              aria-label={label}
+              aria-label={email ? `Email ${email} in Gmail (opens in a new tab)` : label}
+              title={email ? `${email} — compose in Gmail` : undefined}
               target={external ? '_blank' : undefined}
               rel={external ? 'noopener noreferrer' : undefined}
               className={`${base} ${size} ${interactive}`}
@@ -84,6 +58,7 @@ export default function SocialLinks({ variant = 'icon', className = '' }) {
               <SocialIcon name={icon} size={iconSize} />
               {labeled && <span>{label}</span>}
             </a>
+            {email && labeled && <CopyButton text={email} label="Copy email address" variant="mini" />}
           </li>
         )
       })}

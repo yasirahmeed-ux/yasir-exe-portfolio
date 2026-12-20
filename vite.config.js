@@ -119,6 +119,11 @@ export default defineConfig({
     },
   },
   build: {
+    // Lower the CSS target (JS keeps Vite's default) so the minifier rewrites
+    // modern syntax for older phones/in-app browsers — e.g. range media
+    // queries `(width>=40rem)` → `(min-width:40rem)`, oklch() → rgb().
+    // Cascade layers are flattened separately (postcss.config.js).
+    cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14'],
     rolldownOptions: {
       output: {
         // Rolldown (Vite 8) replaces Rollup's deprecated `manualChunks` with

@@ -1,6 +1,6 @@
 import { education, profile, projects, skillGroups } from '@/data/portfolioData'
 import { siteConfig, socialLinks } from '@/data/siteConfig'
-import { isPlaceholderUrl } from '@/data/links'
+import { gmailComposeUrl, isPlaceholderUrl } from '@/data/links'
 
 /**
  * Local, rule-based Portfolio Assistant.
@@ -128,10 +128,16 @@ function answerContact() {
   // Clickable links from siteConfig (placeholders skipped, email listed once)
   const links = socialLinks
     .filter((l) => !isPlaceholderUrl(l.href))
-    .map((l) => ({ label: l.label, href: l.href, detail: l.href.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '') }))
-  const hasEmailLink = links.some((l) => l.href.startsWith('mailto:'))
+    .map((l) => ({
+      label: l.label,
+      href: l.href,
+      email: l.email,
+      detail: l.email ?? l.href.replace(/^https?:\/\/(www\.)?/, ''),
+    }))
+  const hasEmailLink = links.some((l) => l.email)
   if (siteConfig.contactEmail && !hasEmailLink) {
-    links.unshift({ label: 'Email', href: `mailto:${siteConfig.contactEmail}`, detail: siteConfig.contactEmail })
+    const email = siteConfig.contactEmail
+    links.unshift({ label: 'Email', href: gmailComposeUrl(email), email, detail: email })
   }
   return {
     text: `${profile.name} is open to client projects (3D & interactive web) and hackathon teams. Use the inquiry form in the Contact section, or reach out directly:`,

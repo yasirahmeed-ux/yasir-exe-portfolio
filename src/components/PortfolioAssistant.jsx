@@ -5,7 +5,6 @@ import { HELP, answerQuestion, quickPrompts } from '@/lib/assistantEngine'
 import { useNavigation } from '@/hooks/useNavigation'
 import SocialIcon from '@/components/icons/SocialIcon'
 import CopyButton from '@/components/CopyButton'
-import MailtoLink from '@/components/MailtoLink'
 
 const THINK_MS = 380 // brief "typing" beat for feel; the answer itself is local & instant
 
@@ -221,11 +220,9 @@ function BotBubble({ message, onAction }) {
         <ul className="mt-2 space-y-1.5">
           {links.map((l) => {
             const external = /^https?:/.test(l.href)
-            // mailto → MailtoLink (same tab + copies the address on click)
-            const LinkTag = l.href.startsWith('mailto:') ? MailtoLink : 'a'
             return (
               <li key={l.href} className="flex items-center gap-1.5">
-                <LinkTag
+                <a
                   href={l.href}
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
@@ -234,8 +231,8 @@ function BotBubble({ message, onAction }) {
                   <SocialIcon name={l.label.toLowerCase() === 'email' ? 'mail' : l.label.toLowerCase()} size={14} className="shrink-0 text-accent" />
                   <span className="text-xs text-fg">{l.label}</span>
                   <span className="truncate text-xs text-fg-muted group-hover:text-accent">{l.detail}</span>
-                </LinkTag>
-                {l.href.startsWith('mailto:') && <CopyButton text={l.detail} label="Copy email" variant="mini" />}
+                </a>
+                {l.email && <CopyButton text={l.email} label="Copy email" variant="mini" />}
               </li>
             )
           })}

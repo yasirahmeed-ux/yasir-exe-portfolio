@@ -1,3 +1,5 @@
+import { gmailComposeUrl } from './links.js'
+
 /**
  * Central site content. Edit values here instead of inside components.
  *
@@ -37,9 +39,18 @@ export const navLinks = [
  */
 export const sectionIds = ['home', 'universe', ...navLinks.slice(1).map((l) => l.id), 'command-center']
 
-/** `icon` keys map to components in src/components/icons/SocialIcon.jsx */
+/**
+ * `icon` keys map to components in src/components/icons/SocialIcon.jsx.
+ * `email` marks the Email entry: its href opens Gmail compose in a new tab,
+ * and the UI adds a separate copy-address button next to it.
+ */
 export const socialLinks = [
   { label: 'GitHub', icon: 'github', href: 'https://github.com/yasirahmeed-ux' },
   { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/yasir-ahmad-060195438' },
-  { label: 'Email', icon: 'mail', href: 'mailto:yasirahmeed.999@gmail.com' },
+  {
+    label: 'Email',
+    icon: 'mail',
+    href: gmailComposeUrl(siteConfig.contactEmail),
+    email: siteConfig.contactEmail,
+  },
 ]

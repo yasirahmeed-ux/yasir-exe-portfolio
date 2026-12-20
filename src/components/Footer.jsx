@@ -21,7 +21,7 @@ export default function Footer() {
 
         <div className="flex items-center gap-2">
           <SocialLinks />
-          {/* mailto does nothing without a default mail app → one-click copy fallback */}
+          {/* separate one-click copy (the Email icon opens Gmail compose) */}
           {siteConfig.contactEmail && (
             <CopyButton text={siteConfig.contactEmail} label="Copy email address" variant="icon" />
           )}
